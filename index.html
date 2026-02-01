@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jan Lönnqvist / Production Designer / Netflix</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --red: #E50914;
+            --deep-red: #B81D24;
+            --dark: #141414;
+            --midnight: #1A1A2E;
+            --charcoal: #221F1F;
+            --white: #FFFFFF;
+            --grey: #999;
+            --dim: #666;
+        }
+
+        html {
+            scroll-behavior: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--red) var(--dark);
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ====== CUSTOM CURSOR ====== */
+        #cursor {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s cubic-bezier(0.16,1,0.3,1), height 0.3s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        #cursor svg {
+            width: 100%;
+            height: 100%;
+            animation: cursorSpin 8s linear infinite;
+        }
+
+        #cursor.expanded {
+            width: 48px;
+            height: 48px;
+        }
+
+        @keyframes cursorSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ====== CANVAS OVERLAY ====== */
+        #grain-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* ====== OPENING SEQUENCE ====== */
+        #opening {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10000;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+
+        #opening.done {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #red-line {
+            width: 0;
+            height: 3px;
+            background: var(--red);
+            box-shadow: 0 0 20px var(--red), 0 0 60px rgba(229,9,20,0.4);
+            transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        #red-line.expand {
+            width: 60vw;
+        }
+
+        #opening-particles {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        /* ====== HERO ====== */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 3;
+            padding: 0 24px;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 12vw, 10rem);
+            line-height: 0.95;
+            letter-spacing: 0.04em;
+            position: relative;
+        }
+
+        .hero-title .line {
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-title .line span {
+            display: inline-block;
+            animation: heroReveal 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+            opacity: 0;
+            transform: translateY(100%);
+        }
+
+        .hero-title .line:nth-child(2) span {
+            animation-delay: 0.15s;
+        }
+
+        @keyframes heroReveal {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* VHS glitch */
+        .hero-title::before,
+        .hero-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 12vw, 10rem);
+            line-height: 0.95;
+            letter-spacing: 0.04em;
+            pointer-events: none;
+        }
+
+        .hero-title::before {
+            color: #0ff;
+            animation: glitch1 3s infinite;
+            clip-path: inset(0 0 80% 0);
+        }
+
+        .hero-title::after {
+            color: var(--red);
+            animation: glitch2 3s infinite;
+            clip-path: inset(80% 0 0 0);
+        }
+
+        @keyframes glitch1 {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-3px, 1px); }
+            94% { transform: translate(2px, -1px); }
+            96% { transform: translate(-1px, 2px); }
+        }
+
+        @keyframes glitch2 {
+            0%, 88%, 100% { transform: translate(0); }
+            90% { transform: translate(3px, -1px); }
+            93% { transform: translate(-2px, 1px); }
+            95% { transform: translate(1px, -2px); }
+        }
+
+        .hero-sub {
+            font-size: 0.85rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--grey);
+            margin-top: 2rem;
+            font-weight: 400;
+        }
+
+        .hero-scroll {
+            position: absolute;
+            bottom: 40px;
+            font-size: 0.65rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--dim);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .hero-scroll::after {
+            content: '';
+            display: block;
+            width: 1px;
+            height: 32px;
+            background: linear-gradient(180deg, var(--dim), transparent);
+            margin: 12px auto 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
+        /* ====== TICKER ====== */
+        .ticker-strip {
+            background: var(--red);
+            padding: 14px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            z-index: 3;
+        }
+
+        .ticker-inner {
+            display: inline-flex;
+            animation: tickerScroll 30s linear infinite;
+        }
+
+        .ticker-inner span {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.15em;
+            color: #000;
+            padding: 0 2rem;
+            text-transform: uppercase;
+        }
+
+        @keyframes tickerScroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* ====== SECTION LABELS ====== */
+        .section-label {
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            letter-spacing: 0.02em;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ====== S01E01 THE ROLE ====== */
+        #the-role {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 120px 48px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .role-content {
+            max-width: 720px;
+        }
+
+        .role-content p {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: var(--grey);
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        .role-content p strong {
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        /* Alignment grid visual */
+        .alignment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: rgba(229,9,20,0.1);
+            margin-top: 3rem;
+            border: 1px solid rgba(229,9,20,0.15);
+        }
+
+        .alignment-grid .cell {
+            padding: 24px 20px;
+            background: var(--dark);
+            text-align: center;
+        }
+
+        .alignment-grid .cell .label {
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 8px;
+        }
+
+        .alignment-grid .cell .value {
+            font-size: 0.85rem;
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        /* ====== S01E02 SELECTED SCENES (DRAG CARDS) ====== */
+        #selected-scenes {
+            padding: 120px 48px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .drag-cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+            margin-top: 2rem;
+        }
+
+        .drag-card {
+            background: var(--charcoal);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 4px;
+            overflow: hidden;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.1s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .drag-card:active {
+            cursor: grabbing;
+        }
+
+        .drag-card.dragging {
+            z-index: 100;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(229,9,20,0.3);
+        }
+
+        .drag-card-thumb {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            position: relative;
+            background: var(--midnight);
+        }
+
+        .drag-card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        /* Netflix progress bar */
+        .progress-bar {
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            background: var(--red);
+            transition: width 0.6s ease;
+        }
+
+        .drag-card-info {
+            padding: 16px 20px;
+        }
+
+        .drag-card-info h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.03em;
+            margin-bottom: 4px;
+        }
+
+        .drag-card-info .role {
+            font-size: 0.75rem;
+            color: var(--dim);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .drag-card-info .desc {
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: var(--grey);
+        }
+
+        /* ====== S01E03 FULL SERIES (HORIZONTAL SCROLL) ====== */
+        #full-series {
+            position: relative;
+            z-index: 3;
+            padding: 120px 0 0 0;
+        }
+
+        #full-series .section-label,
+        #full-series .section-title {
+            padding-left: 48px;
+        }
+
+        .timeline-hijack {
+            height: calc(11 * 80vh);
+            position: relative;
+        }
+
+        .timeline-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .timeline-track {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 10vw;
+            will-change: transform;
+        }
+
+        .episode-card {
+            flex-shrink: 0;
+            width: 380px;
+            margin-right: 40px;
+            background: linear-gradient(145deg, var(--charcoal), rgba(26,26,46,0.8));
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 4px;
+            padding: 36px 32px;
+            position: relative;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .episode-card:hover {
+            border-color: rgba(229,9,20,0.3);
+            box-shadow: 0 0 30px rgba(229,9,20,0.08);
+        }
+
+        .episode-card .ep-num {
+            font-family: 'Courier New', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .episode-card .ep-company {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 4px;
+        }
+
+        .episode-card .ep-role {
+            font-size: 0.75rem;
+            color: var(--grey);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+        }
+
+        .episode-card .ep-date {
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            color: var(--dim);
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+        }
+
+        .episode-card .ep-desc {
+            font-size: 0.82rem;
+            line-height: 1.55;
+            color: var(--grey);
+        }
+
+        .episode-card .ep-location {
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            color: var(--dim);
+            text-transform: uppercase;
+            margin-top: 16px;
+        }
+
+        /* Timeline progress line at bottom */
+        .timeline-progress {
+            position: absolute;
+            bottom: 80px;
+            left: 10vw;
+            right: 10vw;
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .timeline-progress .bar {
+            height: 100%;
+            background: var(--red);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .timeline-progress .year-markers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+
+        .timeline-progress .year-markers span {
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            color: var(--dim);
+            letter-spacing: 0.1em;
+        }
+
+        /* ====== S01E04 BY THE NUMBERS (SPRING PHYSICS) ====== */
+        #by-the-numbers {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 120px 48px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 2px;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding: 40px 28px;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), border-color 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(229,9,20,0.2);
+        }
+
+        /* Crop marks */
+        .stat-card::before,
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: rgba(229,9,20,0.3);
+            border-style: solid;
+        }
+
+        .stat-card::before {
+            top: 8px; left: 8px;
+            border-width: 1px 0 0 1px;
+        }
+
+        .stat-card::after {
+            bottom: 8px; right: 8px;
+            border-width: 0 1px 1px 0;
+        }
+
+        .stat-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            line-height: 1;
+            color: var(--white);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-family: 'Courier New', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        /* ====== S01E05 PRODUCTION TOOLKIT (SKILL ORBS) ====== */
+        #toolkit {
+            min-height: 100vh;
+            padding: 120px 48px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .skill-orbs-container {
+            position: relative;
+            width: 100%;
+            min-height: 500px;
+            margin-top: 2rem;
+        }
+
+        .skill-orb {
+            position: absolute;
+            font-family: 'Courier New', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--grey);
+            padding: 10px 18px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.02);
+            white-space: nowrap;
+            transition: color 0.3s, border-color 0.3s, background 0.3s;
+            cursor: default;
+        }
+
+        .skill-orb:hover {
+            color: var(--white);
+            border-color: var(--red);
+            background: rgba(229,9,20,0.08);
+        }
+
+        /* ====== BONUS: OFF CAMERA ====== */
+        #off-camera {
+            padding: 80px 48px;
+            position: relative;
+            z-index: 3;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .off-camera-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 32px;
+            margin-top: 1.5rem;
+        }
+
+        .off-camera-item .oc-label {
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 8px;
+        }
+
+        .off-camera-item .oc-value {
+            font-size: 0.9rem;
+            color: var(--grey);
+            line-height: 1.6;
+        }
+
+        /* ====== CTA ====== */
+        #cta {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 48px;
+            position: relative;
+            z-index: 3;
+        }
+
+        #cta-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        .cta-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            letter-spacing: 0.02em;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-email {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            color: var(--grey);
+            text-decoration: none;
+            border: 1px solid rgba(229,9,20,0.4);
+            padding: 16px 40px;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-email:hover {
+            background: var(--red);
+            color: var(--white);
+            border-color: var(--red);
+        }
+
+        /* ====== FOOTER ====== */
+        footer {
+            padding: 30px 48px;
+            text-align: center;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--dim);
+            border-top: 1px solid rgba(255,255,255,0.04);
+            position: relative;
+            z-index: 3;
+        }
+
+        /* ====== MOBILE ====== */
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            #cursor { display: none; }
+
+            #the-role, #selected-scenes, #by-the-numbers, #toolkit, #off-camera, #cta {
+                padding: 80px 20px;
+            }
+
+            .drag-cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .episode-card {
+                width: 300px;
+                padding: 28px 24px;
+            }
+
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .alignment-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .off-camera-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            #full-series .section-label,
+            #full-series .section-title {
+                padding-left: 20px;
+            }
+
+            .skill-orbs-container {
+                min-height: 400px;
+            }
+
+            footer { padding: 24px 20px; }
+        }
+
+        @media (max-width: 480px) {
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+            .alignment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="10" stroke="#E50914" stroke-width="0.5" opacity="0.6"/>
+        <line x1="16" y1="2" x2="16" y2="8" stroke="#E50914" stroke-width="0.8"/>
+        <line x1="16" y1="24" x2="16" y2="30" stroke="#E50914" stroke-width="0.8"/>
+        <line x1="2" y1="16" x2="8" y2="16" stroke="#E50914" stroke-width="0.8"/>
+        <line x1="24" y1="16" x2="30" y2="16" stroke="#E50914" stroke-width="0.8"/>
+        <circle cx="16" cy="16" r="2" fill="#E50914" opacity="0.4"/>
+    </svg>
+</div>
+
+<!-- FILM GRAIN CANVAS -->
+<canvas id="grain-canvas"></canvas>
+
+<!-- OPENING SEQUENCE -->
+<div id="opening">
+    <div id="red-line"></div>
+    <canvas id="opening-particles"></canvas>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+    <h1 class="hero-title" data-text="PRODUCTION DESIGNER.">
+        <span class="line"><span>PRODUCTION</span></span>
+        <span class="line"><span>DESIGNER.</span></span>
+    </h1>
+    <p class="hero-sub">Jan Lönnqvist / Amsterdam</p>
+    <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-strip">
+    <div class="ticker-inner" id="ticker">
+        <span>Now Streaming</span><span>/</span>
+        <span>Art Direction</span><span>/</span>
+        <span>Graphic Design</span><span>/</span>
+        <span>Brand Systems</span><span>/</span>
+        <span>Typography</span><span>/</span>
+        <span>Motion Design</span><span>/</span>
+        <span>DTP</span><span>/</span>
+        <span>Print Production</span><span>/</span>
+        <span>Photography</span><span>/</span>
+        <span>Figma</span><span>/</span>
+        <span>Adobe CC</span><span>/</span>
+        <span>AI Workflows</span><span>/</span>
+        <span>Multi-Market Campaigns</span><span>/</span>
+        <span>Team Leadership</span><span>/</span>
+        <span>Creative Strategy</span><span>/</span>
+    </div>
+</div>
+
+<!-- S01E01: THE ROLE -->
+<section id="the-role">
+    <div class="role-content">
+        <div class="section-label">S01E01</div>
+        <h2 class="section-title">"The Role"</h2>
+        <p>Netflix doesn't just ship content. It builds worlds. Every frame, every campaign, every touchpoint is designed to pull people in. That's exactly what I've spent my career doing, across brands, agencies, and studios.</p>
+        <p>I bring <strong>8+ years of production design</strong> across the full creative pipeline: from art direction and brand systems to DTP, print production, and multi-market campaign rollouts. I've led localisations across 12+ European markets, managed teams of creatives, and delivered hundreds of assets at pace without losing craft.</p>
+        <p>I understand how to work within brand systems and make them feel alive. At <strong>Rituals</strong>, I owned seasonal campaigns across digital, packaging, retail, and spatial. At <strong>GLS</strong>, I designed at group level across 40+ countries. At <strong>DHL</strong>, I built data-driven campaigns from persona research to final delivery.</p>
+        <p>I'm fluent in <strong>Adobe CC, Figma, and AI-assisted workflows</strong>. I move between print and digital without friction. And I care about the details that make the difference: colour accuracy, type hierarchy, production specs, and the craft that holds it all together.</p>
+    </div>
+
+    <div class="alignment-grid">
+        <div class="cell">
+            <div class="label">Role Fit</div>
+            <div class="value">Production Designer</div>
+        </div>
+        <div class="cell">
+            <div class="label">Strength</div>
+            <div class="value">Full Pipeline</div>
+        </div>
+        <div class="cell">
+            <div class="label">Scale</div>
+            <div class="value">40+ Countries</div>
+        </div>
+        <div class="cell">
+            <div class="label">Speed</div>
+            <div class="value">High-Volume</div>
+        </div>
+        <div class="cell">
+            <div class="label">Craft</div>
+            <div class="value">Print + Digital</div>
+        </div>
+        <div class="cell">
+            <div class="label">Culture</div>
+            <div class="value">Collaborative</div>
+        </div>
+    </div>
+</section>
+
+<!-- S01E02: SELECTED SCENES (DRAG CARDS) -->
+<section id="selected-scenes">
+    <div class="section-label">S01E02</div>
+    <h2 class="section-title">"Selected Scenes"</h2>
+
+    <div class="drag-cards-container" id="drag-container">
+        <!-- DHL -->
+        <div class="drag-card" data-drag>
+            <div class="drag-card-thumb">
+                <img src="https://freight.cargo.site/w/1500/i/R2234070998554835639395359265222/DHL_CarouselV2_Artboard-1-copy-3.png" alt="DHL">
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:85%"></div></div>
+            <div class="drag-card-info">
+                <h3>DHL</h3>
+                <div class="role">Senior Graphic Designer / Agency Level</div>
+                <div class="desc">Data-driven recruitment campaign design. Built detailed personas directing art direction and design, then personally led localisation across 12+ European markets. Boosted DHL's recruitment efforts with a highly targeted, multi-region campaign.</div>
+            </div>
+        </div>
+
+        <!-- RITUALS -->
+        <div class="drag-card" data-drag>
+            <div class="drag-card-thumb">
+                <img src="https://freight.cargo.site/w/1500/i/V2235624139622741508822904213958/Screenshot-2023-11-08-at-18.19.41.png" alt="Rituals">
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:100%"></div></div>
+            <div class="drag-card-info">
+                <h3>Rituals</h3>
+                <div class="role">Visual Specialist</div>
+                <div class="desc">Led design for the Ritual of Hammam campaign, which achieved the highest sales in the product's history. Worked on major campaigns including Christmas Advent, Legend of the Dragon, and Better the Balance promoting sustainability.</div>
+            </div>
+        </div>
+
+        <!-- IKEA -->
+        <div class="drag-card" data-drag>
+            <div class="drag-card-thumb">
+                <img src="https://freight.cargo.site/w/1500/i/H2234067313577899242954199798214/priima3.jpg" alt="IKEA">
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:70%"></div></div>
+            <div class="drag-card-info">
+                <h3>IKEA</h3>
+                <div class="role">Art Direction, Photography, Graphic Design</div>
+                <div class="desc">Partnered with local climate activists to save the Malikkala-Kuninkoja old-growth forest in Turku, Finland. Captured photography and collaborated with copywriters to create a sustainability campaign that helped save the forest.</div>
+            </div>
+        </div>
+
+        <!-- HELLO FRESH -->
+        <div class="drag-card" data-drag>
+            <div class="drag-card-thumb">
+                <img src="https://freight.cargo.site/w/1500/i/Y2234046762244794163879839928774/Screenshot-2025-02-27-at-18.02.54.png" alt="HelloFresh">
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:75%"></div></div>
+            <div class="drag-card-info">
+                <h3>HelloFresh</h3>
+                <div class="role">Team Lead, Graphic Design, DTP</div>
+                <div class="desc">Led a team of three creatives in design and DTP for recipe cards and brand collaborations. Also designed recipe cards for Green Chef, HelloFresh's sub-brand focused on healthy, sustainable eating.</div>
+            </div>
+        </div>
+
+        <!-- VALVE -->
+        <div class="drag-card" data-drag>
+            <div class="drag-card-thumb" style="background: var(--midnight); display: flex; align-items: center; justify-content: center;">
+                <span style="font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: rgba(255,255,255,0.15);">VALVE</span>
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:60%"></div></div>
+            <div class="drag-card-info">
+                <h3>Valve</h3>
+                <div class="role">Art Director</div>
+                <div class="desc">Art direction and creative strategy at Valve. Led creative direction, DTP, and graphic design projects from concept through production.</div>
+            </div>
+        </div>
+
+        <!-- FILLING PIECES -->
+        <div class="drag-card" data-drag>
+            <div class="drag-card-thumb">
+                <img src="https://freight.cargo.site/w/1500/i/M2234023436410699934446659703238/JanLonnqvist_Lookbook_Page_01.jpg" alt="Filling Pieces">
+            </div>
+            <div class="progress-bar"><div class="fill" style="width:90%"></div></div>
+            <div class="drag-card-info">
+                <h3>Filling Pieces</h3>
+                <div class="role">Art Direction, Graphic Design</div>
+                <div class="desc">Lookbook design for the "United by Generations" 2025 collection. Blended archival imagery and handwriting with contemporary design techniques to showcase the collection's fusion of past and present aesthetics.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- S01E03: THE FULL SERIES (HORIZONTAL SCROLL TIMELINE) -->
+<section id="full-series">
+    <div class="section-label">S01E03</div>
+    <h2 class="section-title">"The Full Series"</h2>
+
+    <div class="timeline-hijack" id="timeline-hijack">
+        <div class="timeline-sticky">
+            <div class="timeline-track" id="timeline-track">
+                <!-- E01 -->
+                <div class="episode-card">
+                    <div class="ep-num">E01 / Pilot</div>
+                    <div class="ep-company">Multiprint</div>
+                    <div class="ep-role">DTP / Prepress Specialist</div>
+                    <div class="ep-date">2013 - 2015</div>
+                    <div class="ep-desc">Foundation years. Offset printing, prepress, colour management, proofing, press checks. Learning the craft from the ground up.</div>
+                    <div class="ep-location">Helsinki, FI</div>
+                </div>
+                <!-- E02 -->
+                <div class="episode-card">
+                    <div class="ep-num">E02</div>
+                    <div class="ep-company">Lönnberg</div>
+                    <div class="ep-role">Graphic Designer / DTP</div>
+                    <div class="ep-date">2015 - 2016</div>
+                    <div class="ep-desc">Print production agency work. Expanded into graphic design while maintaining production expertise.</div>
+                    <div class="ep-location">Helsinki, FI</div>
+                </div>
+                <!-- E03 -->
+                <div class="episode-card">
+                    <div class="ep-num">E03</div>
+                    <div class="ep-company">Cocomms</div>
+                    <div class="ep-role">Graphic Designer</div>
+                    <div class="ep-date">2016 - 2017</div>
+                    <div class="ep-desc">Communications agency environment. Refined design skills across corporate communications and brand campaigns.</div>
+                    <div class="ep-location">Helsinki, FI</div>
+                </div>
+                <!-- E04 -->
+                <div class="episode-card">
+                    <div class="ep-num">E04</div>
+                    <div class="ep-company">Pixmill</div>
+                    <div class="ep-role">Graphic Designer</div>
+                    <div class="ep-date">2017 - 2018</div>
+                    <div class="ep-desc">Studio environment. High-volume production design, template systems, and brand guideline execution across multiple clients.</div>
+                    <div class="ep-location">Helsinki, FI</div>
+                </div>
+                <!-- E05 -->
+                <div class="episode-card">
+                    <div class="ep-num">E05</div>
+                    <div class="ep-company">Planex</div>
+                    <div class="ep-role">Graphic Designer</div>
+                    <div class="ep-date">2018 - 2019</div>
+                    <div class="ep-desc">Agency work at scale. UPM paper package design, corporate flyers, and production design for Finland's forest industry.</div>
+                    <div class="ep-location">Helsinki, FI</div>
+                </div>
+                <!-- E06 -->
+                <div class="episode-card">
+                    <div class="ep-num">E06</div>
+                    <div class="ep-company">Valve</div>
+                    <div class="ep-role">Art Director</div>
+                    <div class="ep-date">2019</div>
+                    <div class="ep-desc">Stepped into art direction. Creative strategy, concept development, and leading design projects from brief to delivery.</div>
+                    <div class="ep-location">Helsinki, FI</div>
+                </div>
+                <!-- E07 -->
+                <div class="episode-card">
+                    <div class="ep-num">E07</div>
+                    <div class="ep-company">IKEA</div>
+                    <div class="ep-role">Graphic Artist</div>
+                    <div class="ep-date">2019 - 2020</div>
+                    <div class="ep-desc">In-house at IKEA Group. Partnered with climate activists to save the Malikkala-Kuninkoja old-growth forest. Photography-led sustainability campaign.</div>
+                    <div class="ep-location">Turku, FI</div>
+                </div>
+                <!-- E08 -->
+                <div class="episode-card">
+                    <div class="ep-num">E08</div>
+                    <div class="ep-company">HelloFresh</div>
+                    <div class="ep-role">Team Lead / Graphic Designer</div>
+                    <div class="ep-date">2022</div>
+                    <div class="ep-desc">Led a team of three. Recipe card design, brand collaborations, and Green Chef sub-brand. High-volume production with quality control.</div>
+                    <div class="ep-location">Amsterdam, NL</div>
+                </div>
+                <!-- E09 -->
+                <div class="episode-card">
+                    <div class="ep-num">E09</div>
+                    <div class="ep-company">Rituals</div>
+                    <div class="ep-role">Visual Specialist</div>
+                    <div class="ep-date">2022 - 2024</div>
+                    <div class="ep-desc">In-house at Rituals Cosmetics. Hammam campaign achieved highest sales in product history. Christmas Advent, Legend of the Dragon, sustainability campaigns. Brand book and design guidelines.</div>
+                    <div class="ep-location">Amsterdam, NL</div>
+                </div>
+                <!-- E10 -->
+                <div class="episode-card">
+                    <div class="ep-num">E10</div>
+                    <div class="ep-company">GLS</div>
+                    <div class="ep-role">Graphic Designer / Group Level</div>
+                    <div class="ep-date">2024</div>
+                    <div class="ep-desc">Group-level design across 40+ countries. Art direction, logo design, iconography, infographics, animation, video editing. Print collaterals, expo stands, UI/UX, digital assets.</div>
+                    <div class="ep-location">Amsterdam / San Francisco</div>
+                </div>
+                <!-- E11 -->
+                <div class="episode-card">
+                    <div class="ep-num">E11 / Current Season</div>
+                    <div class="ep-company">DHL</div>
+                    <div class="ep-role">Senior Graphic Designer</div>
+                    <div class="ep-date">2024 - Present</div>
+                    <div class="ep-desc">Agency-level campaign design. Data-driven persona research directing art direction. Self-led localisation across 12+ European markets. Full creative pipeline ownership.</div>
+                    <div class="ep-location">Amsterdam, NL</div>
+                </div>
+            </div>
+
+            <div class="timeline-progress">
+                <div class="bar" id="timeline-bar"></div>
+                <div class="year-markers">
+                    <span>2013</span>
+                    <span>2016</span>
+                    <span>2019</span>
+                    <span>2022</span>
+                    <span>2025</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- S01E04: BY THE NUMBERS -->
+<section id="by-the-numbers">
+    <div class="section-label">S01E04</div>
+    <h2 class="section-title">"By The Numbers"</h2>
+
+    <div class="stat-grid" id="stat-grid">
+        <div class="stat-card" data-spring>
+            <div class="stat-number" data-count="10">0</div>
+            <div class="stat-label">Years in Design</div>
+        </div>
+        <div class="stat-card" data-spring>
+            <div class="stat-number" data-count="40" data-suffix="+">0</div>
+            <div class="stat-label">Countries Reached</div>
+        </div>
+        <div class="stat-card" data-spring>
+            <div class="stat-number" data-count="12" data-suffix="+">0</div>
+            <div class="stat-label">Markets Localised</div>
+        </div>
+        <div class="stat-card" data-spring>
+            <div class="stat-number" data-count="100" data-suffix="s">0</div>
+            <div class="stat-label">Assets Delivered</div>
+        </div>
+        <div class="stat-card" data-spring>
+            <div class="stat-number" data-count="3" data-suffix="+">0</div>
+            <div class="stat-label">Years Leading Teams</div>
+        </div>
+        <div class="stat-card" data-spring>
+            <div class="stat-number" data-count="5">0</div>
+            <div class="stat-label">Channels Activated</div>
+        </div>
+        <div class="stat-card" data-spring>
+            <div class="stat-number" data-count="26">0</div>
+            <div class="stat-label">DHL Locations NL/BE</div>
+        </div>
+        <div class="stat-card" data-spring>
+            <div class="stat-number" data-prefix="#" data-count="1">0</div>
+            <div class="stat-label">Hammam Campaign Sales</div>
+        </div>
+    </div>
+</section>
+
+<!-- S01E05: PRODUCTION TOOLKIT -->
+<section id="toolkit">
+    <div class="section-label">S01E05</div>
+    <h2 class="section-title">"Production Toolkit"</h2>
+
+    <div class="skill-orbs-container" id="skill-orbs">
+        <!-- Populated by JS -->
+    </div>
+</section>
+
+<!-- BONUS: OFF CAMERA -->
+<section id="off-camera">
+    <div class="section-label">Bonus / Off Camera</div>
+
+    <div class="off-camera-grid">
+        <div class="off-camera-item">
+            <div class="oc-label">Location</div>
+            <div class="oc-value">Amsterdam, NL</div>
+        </div>
+        <div class="off-camera-item">
+            <div class="oc-label">Origin</div>
+            <div class="oc-value">Helsinki, Finland</div>
+        </div>
+        <div class="off-camera-item">
+            <div class="oc-label">Languages</div>
+            <div class="oc-value">English (Fluent)<br>Finnish (Native)</div>
+        </div>
+        <div class="off-camera-item">
+            <div class="oc-label">Age</div>
+            <div class="oc-value">31</div>
+        </div>
+        <div class="off-camera-item">
+            <div class="oc-label">Training</div>
+            <div class="oc-value">Powerlifting, Boxing, Basketball</div>
+        </div>
+        <div class="off-camera-item">
+            <div class="oc-label">Off-Set</div>
+            <div class="oc-value">Photography, Writing, Reading, Saxophone</div>
+        </div>
+        <div class="off-camera-item">
+            <div class="oc-label">Availability</div>
+            <div class="oc-value">Immediate</div>
+        </div>
+        <div class="off-camera-item">
+            <div class="oc-label">Status</div>
+            <div class="oc-value">Open to Relocation</div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+    <canvas id="cta-canvas"></canvas>
+    <h2 class="cta-title">Let's make the next season.</h2>
+    <a href="mailto:jan.lonnqvist@windowslive.com" class="cta-email">jan.lonnqvist@windowslive.com</a>
+</section>
+
+<!-- FOOTER -->
+<footer>Jan Lönnqvist / Production Designer / 2025</footer>
+
+<script>
+// ==================== CUSTOM CURSOR ====================
+const cursor = document.getElementById('cursor');
+let cursorX = 0, cursorY = 0, cursorSX = 0, cursorSY = 0;
+
+document.addEventListener('mousemove', e => {
+    cursorX = e.clientX;
+    cursorY = e.clientY;
+});
+
+// Expand cursor on interactive elements
+document.querySelectorAll('a, button, .drag-card, .skill-orb, .episode-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expanded'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expanded'));
+});
+
+function animateCursor() {
+    requestAnimationFrame(animateCursor);
+    cursorSX += (cursorX - cursorSX) * 0.15;
+    cursorSY += (cursorY - cursorSY) * 0.15;
+    cursor.style.left = cursorSX + 'px';
+    cursor.style.top = cursorSY + 'px';
+}
+animateCursor();
+
+// ==================== FILM GRAIN CANVAS ====================
+const grainCanvas = document.getElementById('grain-canvas');
+const grainCtx = grainCanvas.getContext('2d');
+
+function resizeGrain() {
+    grainCanvas.width = window.innerWidth;
+    grainCanvas.height = window.innerHeight;
+}
+resizeGrain();
+window.addEventListener('resize', resizeGrain);
+
+function renderGrain() {
+    requestAnimationFrame(renderGrain);
+    const w = grainCanvas.width, h = grainCanvas.height;
+    const imageData = grainCtx.createImageData(w, h);
+    const data = imageData.data;
+
+    // Sparse grain for performance
+    for (let i = 0; i < data.length; i += 4) {
+        if (Math.random() > 0.97) {
+            const v = Math.random() * 255;
+            data[i] = data[i+1] = data[i+2] = v;
+            data[i+3] = 12;
+        }
+    }
+    grainCtx.putImageData(imageData, 0, 0);
+
+    // Floating cinematic frames
+    drawFloatingFrames();
+}
+
+// Floating aspect ratio frames
+const floatingFrames = [];
+for (let i = 0; i < 5; i++) {
+    const aspect = Math.random() > 0.5 ? 16/9 : 2.39;
+    const w = 80 + Math.random() * 120;
+    floatingFrames.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        w: w,
+        h: w / aspect,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.2,
+        aspect: aspect
+    });
+}
+
+function drawFloatingFrames() {
+    for (const f of floatingFrames) {
+        f.x += f.vx;
+        f.y += f.vy;
+
+        // Wrap around
+        if (f.x > window.innerWidth + f.w) f.x = -f.w;
+        if (f.x < -f.w) f.x = window.innerWidth + f.w;
+        if (f.y > window.innerHeight + f.h) f.y = -f.h;
+        if (f.y < -f.h) f.y = window.innerHeight + f.h;
+
+        // Repel from cursor
+        const dx = f.x - cursorSX;
+        const dy = f.y - cursorSY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 200) {
+            const force = (200 - dist) / 200 * 0.5;
+            f.x += (dx / dist) * force;
+            f.y += (dy / dist) * force;
+        }
+
+        grainCtx.strokeStyle = 'rgba(229, 9, 20, 0.06)';
+        grainCtx.lineWidth = 0.5;
+        grainCtx.strokeRect(f.x - f.w/2, f.y - f.h/2, f.w, f.h);
+
+        // Aspect ratio label
+        grainCtx.fillStyle = 'rgba(229, 9, 20, 0.04)';
+        grainCtx.font = '8px Courier New';
+        grainCtx.fillText(f.aspect === 16/9 ? '16:9' : '2.39:1', f.x - f.w/2 + 4, f.y - f.h/2 + 10);
+    }
+}
+
+renderGrain();
+
+// ==================== OPENING SEQUENCE ====================
+const opening = document.getElementById('opening');
+const redLine = document.getElementById('red-line');
+const openingCanvas = document.getElementById('opening-particles');
+const openingCtx = openingCanvas.getContext('2d');
+
+openingCanvas.width = window.innerWidth;
+openingCanvas.height = window.innerHeight;
+
+setTimeout(() => {
+    redLine.classList.add('expand');
+}, 300);
+
+// After line expands, dissolve to particles
+const particles = [];
+setTimeout(() => {
+    redLine.style.opacity = '0';
+
+    const centerY = window.innerHeight / 2;
+    const startX = window.innerWidth * 0.2;
+    const endX = window.innerWidth * 0.8;
+
+    for (let i = 0; i < 60; i++) {
+        particles.push({
+            x: startX + Math.random() * (endX - startX),
+            y: centerY + (Math.random() - 0.5) * 4,
+            vx: (Math.random() - 0.5) * 3,
+            vy: (Math.random() - 0.5) * 3,
+            r: 1 + Math.random() * 2,
+            life: 1
+        });
+    }
+
+    function animateParticles() {
+        openingCtx.clearRect(0, 0, openingCanvas.width, openingCanvas.height);
+        let alive = false;
+        for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.015;
+            if (p.life > 0) {
+                alive = true;
+                openingCtx.beginPath();
+                openingCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                openingCtx.fillStyle = `rgba(229, 9, 20, ${p.life})`;
+                openingCtx.fill();
+            }
+        }
+        if (alive) requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+}, 1600);
+
+setTimeout(() => {
+    opening.classList.add('done');
+}, 2400);
+
+setTimeout(() => {
+    opening.style.display = 'none';
+}, 3200);
+
+// ==================== TICKER DUPLICATION ====================
+const ticker = document.getElementById('ticker');
+ticker.innerHTML += ticker.innerHTML;
+
+// ==================== DRAG CARDS ====================
+document.querySelectorAll('[data-drag]').forEach(card => {
+    let isDragging = false;
+    let startX, startY, origX, origY;
+    let velX = 0, velY = 0, lastX = 0, lastY = 0;
+
+    card.addEventListener('mousedown', e => {
+        isDragging = true;
+        card.classList.add('dragging');
+        startX = e.clientX;
+        startY = e.clientY;
+        const rect = card.getBoundingClientRect();
+        origX = rect.left;
+        origY = rect.top;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        e.preventDefault();
+    });
+
+    window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        velX = e.clientX - lastX;
+        velY = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.05}deg)`;
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging');
+        // Spring snap back
+        card.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        card.style.transform = 'translate(0, 0) rotate(0deg)';
+        setTimeout(() => {
+            card.style.transition = '';
+        }, 600);
+    });
+
+    // Touch support
+    card.addEventListener('touchstart', e => {
+        isDragging = true;
+        card.classList.add('dragging');
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        lastX = startX;
+        lastY = startY;
+    }, { passive: true });
+
+    card.addEventListener('touchmove', e => {
+        if (!isDragging) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.05}deg)`;
+    }, { passive: true });
+
+    card.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging');
+        card.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        card.style.transform = 'translate(0, 0) rotate(0deg)';
+        setTimeout(() => { card.style.transition = ''; }, 600);
+    });
+});
+
+// ==================== HORIZONTAL SCROLL TIMELINE ====================
+const timelineHijack = document.getElementById('timeline-hijack');
+const timelineTrack = document.getElementById('timeline-track');
+const timelineBar = document.getElementById('timeline-bar');
+
+function updateTimeline() {
+    if (!timelineHijack || !timelineTrack) return;
+
+    const rect = timelineHijack.getBoundingClientRect();
+    const hijackHeight = timelineHijack.offsetHeight;
+    const windowH = window.innerHeight;
+
+    // How far through the hijack area
+    const scrolled = -rect.top;
+    const maxScroll = hijackHeight - windowH;
+    const progress = Math.max(0, Math.min(1, scrolled / maxScroll));
+
+    // Total scroll distance for the track
+    const trackWidth = timelineTrack.scrollWidth;
+    const viewWidth = window.innerWidth;
+    const maxTranslate = trackWidth - viewWidth + 100;
+
+    timelineTrack.style.transform = `translateX(${-progress * maxTranslate}px)`;
+
+    if (timelineBar) {
+        timelineBar.style.width = (progress * 100) + '%';
+    }
+}
+
+window.addEventListener('scroll', updateTimeline);
+window.addEventListener('resize', updateTimeline);
+
+// ==================== SPRING PHYSICS STAT CARDS ====================
+const statCards = document.querySelectorAll('[data-spring]');
+
+statCards.forEach(card => {
+    let springX = 0, springY = 0;
+    let targetX = 0, targetY = 0;
+
+    card.addEventListener('mouseenter', e => {
+        const rect = card.getBoundingClientRect();
+        targetX = (e.clientX - rect.left - rect.width / 2) * 0.1;
+        targetY = (e.clientY - rect.top - rect.height / 2) * 0.1;
+    });
+
+    card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        targetX = (e.clientX - rect.left - rect.width / 2) * 0.1;
+        targetY = (e.clientY - rect.top - rect.height / 2) * 0.1;
+    });
+
+    card.addEventListener('mouseleave', () => {
+        targetX = 0;
+        targetY = 0;
+    });
+
+    function animate() {
+        requestAnimationFrame(animate);
+        springX += (targetX - springX) * 0.1;
+        springY += (targetY - springY) * 0.1;
+        card.style.transform = `translate(${springX}px, ${springY}px)`;
+    }
+    animate();
+});
+
+// Count-up animation
+const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const el = entry.target.querySelector('.stat-number');
+            if (el && !el.dataset.counted) {
+                el.dataset.counted = 'true';
+                const target = parseInt(el.dataset.count);
+                const prefix = el.dataset.prefix || '';
+                const suffix = el.dataset.suffix || '';
+                let current = 0;
+                const step = Math.max(1, Math.floor(target / 40));
+                const interval = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(interval);
+                    }
+                    el.textContent = prefix + current + suffix;
+                }, 30);
+            }
+        }
+    });
+}, { threshold: 0.3 });
+
+statCards.forEach(card => countObserver.observe(card));
+
+// ==================== SKILL ORB REPULSION ====================
+const skillOrbs = document.getElementById('skill-orbs');
+const skills = [
+    'Art Direction', 'Graphic Design', 'Brand Systems', 'Typography', 'Layout Design',
+    'Motion Design', 'Video Editing', 'Photography', 'DTP', 'Print Production',
+    'Prepress', 'Packaging', 'UI/UX', 'Figma', 'Photoshop', 'Illustrator',
+    'InDesign', 'After Effects', 'Premiere Pro', 'Midjourney', 'AI Workflows',
+    'Localisation', 'Team Leadership', 'Creative Strategy', 'Content Strategy',
+    'Multi-Channel', 'Keynote', 'Copywriting', 'Email Design', 'Web Design'
+];
+
+const orbElements = [];
+const orbPositions = [];
+
+skills.forEach((skill, i) => {
+    const orb = document.createElement('div');
+    orb.className = 'skill-orb';
+    orb.textContent = skill;
+    skillOrbs.appendChild(orb);
+    orbElements.push(orb);
+});
+
+function layoutOrbs() {
+    const containerRect = skillOrbs.getBoundingClientRect();
+    const containerW = containerRect.width;
+    const containerH = Math.max(500, containerRect.height);
+
+    orbPositions.length = 0;
+    orbElements.forEach((orb, i) => {
+        const orbW = orb.offsetWidth;
+        const orbH = orb.offsetHeight;
+        const x = Math.random() * (containerW - orbW);
+        const y = Math.random() * (containerH - orbH);
+        orbPositions.push({ x, y, vx: 0, vy: 0, w: orbW, h: orbH });
+        orb.style.left = x + 'px';
+        orb.style.top = y + 'px';
+    });
+}
+
+// Wait for fonts then layout
+setTimeout(layoutOrbs, 500);
+window.addEventListener('resize', layoutOrbs);
+
+let orbMouseX = 0, orbMouseY = 0;
+
+skillOrbs.addEventListener('mousemove', e => {
+    const rect = skillOrbs.getBoundingClientRect();
+    orbMouseX = e.clientX - rect.left;
+    orbMouseY = e.clientY - rect.top;
+});
+
+function animateOrbs() {
+    requestAnimationFrame(animateOrbs);
+
+    const containerRect = skillOrbs.getBoundingClientRect();
+    const containerW = containerRect.width;
+    const containerH = Math.max(500, containerRect.height);
+
+    orbPositions.forEach((pos, i) => {
+        // Repel from cursor
+        const cx = pos.x + pos.w / 2;
+        const cy = pos.y + pos.h / 2;
+        const dx = cx - orbMouseX;
+        const dy = cy - orbMouseY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 150 && dist > 0) {
+            const force = (150 - dist) / 150 * 2;
+            pos.vx += (dx / dist) * force;
+            pos.vy += (dy / dist) * force;
+        }
+
+        // Apply velocity with damping
+        pos.x += pos.vx;
+        pos.y += pos.vy;
+        pos.vx *= 0.92;
+        pos.vy *= 0.92;
+
+        // Contain within bounds
+        if (pos.x < 0) { pos.x = 0; pos.vx *= -0.5; }
+        if (pos.x > containerW - pos.w) { pos.x = containerW - pos.w; pos.vx *= -0.5; }
+        if (pos.y < 0) { pos.y = 0; pos.vy *= -0.5; }
+        if (pos.y > containerH - pos.h) { pos.y = containerH - pos.h; pos.vy *= -0.5; }
+
+        orbElements[i].style.left = pos.x + 'px';
+        orbElements[i].style.top = pos.y + 'px';
+    });
+}
+animateOrbs();
+
+// ==================== CTA PARTICLES ====================
+const ctaCanvas = document.getElementById('cta-canvas');
+const ctaCtx = ctaCanvas.getContext('2d');
+
+function resizeCTA() {
+    const section = document.getElementById('cta');
+    ctaCanvas.width = section.offsetWidth;
+    ctaCanvas.height = section.offsetHeight;
+}
+resizeCTA();
+window.addEventListener('resize', resizeCTA);
+
+const ctaParticles = [];
+for (let i = 0; i < 40; i++) {
+    ctaParticles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * 600,
+        r: 1 + Math.random() * 1.5,
+        speed: 0.3 + Math.random() * 0.5
+    });
+}
+
+function animateCTAParticles() {
+    requestAnimationFrame(animateCTAParticles);
+    ctaCtx.clearRect(0, 0, ctaCanvas.width, ctaCanvas.height);
+
+    const centerX = ctaCanvas.width / 2;
+    const centerY = ctaCanvas.height / 2;
+
+    for (const p of ctaParticles) {
+        // Converge toward center
+        const dx = centerX - p.x;
+        const dy = centerY - p.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 5) {
+            p.x += (dx / dist) * p.speed;
+            p.y += (dy / dist) * p.speed;
+        } else {
+            // Reset to edge
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.max(ctaCanvas.width, ctaCanvas.height) * 0.6;
+            p.x = centerX + Math.cos(angle) * radius;
+            p.y = centerY + Math.sin(angle) * radius;
+        }
+
+        ctaCtx.beginPath();
+        ctaCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctaCtx.fillStyle = `rgba(229, 9, 20, ${0.15 + (1 - dist / 400) * 0.3})`;
+        ctaCtx.fill();
+    }
+}
+animateCTAParticles();
+
+// ==================== SCROLL REVEAL ====================
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('#the-role, #selected-scenes, #by-the-numbers, #toolkit, #off-camera, #cta').forEach(section => {
+    section.style.opacity = '0';
+    section.style.transform = 'translateY(40px)';
+    section.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+    revealObserver.observe(section);
+});
+</script>
+
+</body>
+</html>
